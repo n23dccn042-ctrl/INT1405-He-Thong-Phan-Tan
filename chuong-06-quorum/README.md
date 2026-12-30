@@ -68,9 +68,9 @@ python3 -m unittest -v
 
 ## Ảnh chụp màn hình
 
-**Kịch bản cân bằng, hậu quả khi vi phạm luật và chi phí theo tải**
+**Kiểm tra cấu hình quorum và toàn bộ 5 kịch bản**
 
-![Kịch bản cân bằng, hậu quả khi vi phạm luật và chi phí theo tải](images/terminal.png)
+![Kiểm tra cấu hình quorum và toàn bộ 5 kịch bản](images/terminal.png)
 
 ## Các tệp
 
