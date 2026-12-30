@@ -1,0 +1,72 @@
+Day 12: actual TCP server and 3 client processes; 3 simulated DataNode directories.
+TTL=30s. Expiry is triggered by advancing an injected client clock by 31s; server mtime is real.
+Logs below are grouped by process; coordination checks are in execution order.
+[LAUNCHER] CLIENT_1 pid=27237
+[LAUNCHER] CLIENT_2 pid=27238
+[LAUNCHER] CLIENT_3 pid=27239
+[CHECK] All three LOOKUPs return opaque handle f4833dcd4f3ff553779a7ba4e750d032
+[CHECK] CLIENT_2 WRITE buffered; CLIENT_1 still sees empty server version.
+[CHECK] After writer CLOSE, CLIENT_1 may read stale cache within TTL.
+[CHECK] TTL expiry detects new mtime and fetches committed contents.
+[CHECK] CLIENT_3 reopen sees new data without waiting for TTL.
+[CHECK] DataNode_2 failed; 8 chunks recovered to 2x; remote bytes match.
+PASS: three client processes, close-to-open/TTL caching, multi-chunk 2x repair; all processes exited cleanly.
+--- server RPC trace ---
+[SERVER] LOOKUP -> OK
+[SERVER] LOOKUP -> OK
+[SERVER] LOOKUP -> OK
+[SERVER] GETATTR -> OK
+[SERVER] READ -> OK
+[SERVER] GETATTR -> OK
+[SERVER] READ -> OK
+[SERVER] GETATTR -> OK
+[SERVER] READ -> OK
+[SERVER] READ -> OK
+[SERVER] WRITE -> OK
+[SERVER] GETATTR -> OK
+[SERVER] READ -> OK
+[SERVER] GETATTR -> OK
+[SERVER] READ -> OK
+[SERVER] STATUS -> OK
+[HDFS_MASTER] DataNode_2 failed! Checking replicas.
+[HDFS_MASTER] Re-replicating Chunk f513c07dca8a88b2671999fe to DataNode_3 (2x restored).
+[HDFS_MASTER] Re-replicating Chunk 2ba91f90e20822329e8571ac to DataNode_3 (2x restored).
+[HDFS_MASTER] Re-replicating Chunk 9d5282cb2883462436bcae2e to DataNode_3 (2x restored).
+[HDFS_MASTER] Re-replicating Chunk 658a0a999bf23dd77d78fa10 to DataNode_3 (2x restored).
+[HDFS_MASTER] Re-replicating Chunk 38078ed5854ce901e2850768 to DataNode_3 (2x restored).
+[HDFS_MASTER] Re-replicating Chunk 1571af1c73800fb29b15ee28 to DataNode_3 (2x restored).
+[HDFS_MASTER] Re-replicating Chunk 8eda32ecfe77810cfd937b57 to DataNode_3 (2x restored).
+[HDFS_MASTER] Re-replicating Chunk c39ac2f7ceef2d32e69d9056 to DataNode_3 (2x restored).
+[SERVER] FAIL_NODE -> OK
+[SERVER] READ -> OK
+
+--- client1 RPC trace ---
+[CLIENT_1] LOOKUP -> OK
+[CLIENT_1] GETATTR -> OK
+[CLIENT_1] READ -> OK
+[CLIENT_1] Cache invalidated/fetched mtime=1798639033299656000
+[CLIENT_1] READ -> local cache
+[CLIENT_1] READ -> local cache
+[CLIENT_1] READ -> TTL expired; re-validating mtime
+[CLIENT_1] GETATTR -> OK
+[CLIENT_1] READ -> OK
+[CLIENT_1] Cache invalidated/fetched mtime=1798639033538362000
+
+--- client2 RPC trace ---
+[CLIENT_2] LOOKUP -> OK
+[CLIENT_2] GETATTR -> OK
+[CLIENT_2] READ -> OK
+[CLIENT_2] Cache invalidated/fetched mtime=1798639033299656000
+[CLIENT_2] WRITE -> buffered locally until CLOSE
+[CLIENT_2] WRITE -> OK
+
+--- client3 RPC trace ---
+[CLIENT_3] LOOKUP -> OK
+[CLIENT_3] GETATTR -> OK
+[CLIENT_3] READ -> OK
+[CLIENT_3] Cache invalidated/fetched mtime=1798639033299656000
+[CLIENT_3] GETATTR -> OK
+[CLIENT_3] READ -> OK
+[CLIENT_3] Cache invalidated/fetched mtime=1798639033538362000
+[CLIENT_3] READ -> local cache
+

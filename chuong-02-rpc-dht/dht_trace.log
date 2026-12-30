@@ -1,0 +1,24 @@
+=== 1. Three node processes join the Chord ring (2^8 IDs) ===
+[NODE]   alpha id=79  port=64068
+[NODE]   beta  id=101 port=64069
+[NODE]   gamma id=71  port=64070
+
+=== 2. Resolve the flat name, then send a message ===
+[LOOKUP] gamma via ring path [79, 101, 71] -> 127.0.0.1:64070
+[CLIENT] 'hello through the DHT' delivered to gamma
+
+=== 3. gamma moves to a new address, its name is unchanged ===
+[NODE]   gamma port 64070 -> 64071
+[LOOKUP] gamma via ring path [79, 101, 71] -> 127.0.0.1:64071
+[CLIENT] 'still reachable after moving' delivered to gamma
+
+=== 4. Bootstrap node alpha fails, the client uses beta ===
+[LOOKUP] gamma via ring path [101, 71] -> 127.0.0.1:64071
+[CLIENT] 'alpha is down, still delivered' delivered to gamma
+
+=== Output printed by the gamma processes ===
+MESSAGE from client: hello through the DHT
+MESSAGE from client: still reachable after moving
+MESSAGE from client: alpha is down, still delivered
+
+All checks passed.

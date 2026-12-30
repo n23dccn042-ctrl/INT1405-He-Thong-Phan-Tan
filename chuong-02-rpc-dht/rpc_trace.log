@@ -1,0 +1,31 @@
+=== 1. Remote call that looks local ===
+[CLIENT]      call add(20, 22)
+[CLIENT STUB] marshal -> 42 bytes: 00000026 | {"id":1,"method":"add","args":[20,22]}
+[SERVER STUB] unmarshal -> dispatch add(20, 22)
+[SERVER STUB] marshal reply {"id": 1, "result": 42}
+[CLIENT STUB] unmarshal <- {"id": 1, "result": 42}
+[CLIENT]      result = 42
+
+=== 2. Name resolution over RPC (Unicode marshaling) ===
+[CLIENT]      call resolve('máy-chủ.ptit')
+[CLIENT STUB] marshal -> 58 bytes: 00000036 | {"id":2,"method":"resolve","args":["máy-chủ.ptit"]}
+[SERVER STUB] unmarshal -> dispatch resolve('máy-chủ.ptit',)
+[SERVER STUB] marshal reply {"id": 2, "result": "10.0.0.7"}
+[CLIENT STUB] unmarshal <- {"id": 2, "result": "10.0.0.7"}
+[CLIENT]      result = 10.0.0.7
+
+=== 3. Remote exception is returned to the caller ===
+[CLIENT]      call divide(1, 0)
+[CLIENT STUB] marshal -> 43 bytes: 00000027 | {"id":3,"method":"divide","args":[1,0]}
+[SERVER STUB] unmarshal -> dispatch divide(1, 0)
+[SERVER STUB] marshal reply {"id": 3, "error": "ZeroDivisionError: division by zero"}
+[CLIENT STUB] unmarshal <- {"id": 3, "error": "ZeroDivisionError: division by zero"}
+[CLIENT]      RPCError: ZeroDivisionError: division by zero
+
+=== 4. Wrong types are stopped by the client stub ===
+[CLIENT]      RPCError: add expects (int, int) (nothing was sent)
+
+=== 5. Server stopped: failure is visible, unlike a local call ===
+[CLIENT]      call add(1, 1)
+[CLIENT STUB] marshal -> 40 bytes: 00000024 | {"id":4,"method":"add","args":[1,1]}
+[CLIENT]      ConnectionRefusedError

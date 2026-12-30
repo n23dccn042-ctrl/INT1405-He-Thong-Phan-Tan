@@ -1,0 +1,54 @@
+=== 1. Gifford validator (N = 5) ===
+Configuration               NR  NW  Verdict  Detail
+Read-heavy (ROWA)            1   5  VALID    tolerates 4 crash(es) for reads, 0 for writes
+Read-leaning                 2   4  VALID    tolerates 3 crash(es) for reads, 1 for writes
+Balanced / write-optimal     3   3  VALID    tolerates 2 crash(es) for reads, 2 for writes
+Write-heavy, NW too small    5   1  INVALID  NW = 1 <= N/2 = 2.5 (write-write conflict)
+Stale-read risk              2   3  INVALID  NR + NW = 5 <= N = 5 (read-write conflict)
+Both rules broken            2   2  INVALID  NR + NW = 4 <= N = 5 (read-write conflict); NW = 2 <= N/2 = 2.5 (write-write conflict)
+
+=== 2. Read-heavy: NR=1, NW=5 ===
+[WRITE] course='INT1405' v1 -> R1, R2, R3, R4, R5
+[READ ] course votes [R5:v1] -> v1 'INT1405'
+[FAULT]  R1 CRASHED
+[WRITE] REJECTED: 4 live replicas < quorum 5
+[CHECK] One crash blocks writes: WRITE needs 5 replicas, only 4 alive
+[READ ] course votes [R5:v1] -> v1 'INT1405'
+[CHECK] PASS: reads still work and the rejected write left no trace
+
+=== 3. Balanced: NR=3, NW=3, with crashes and recovery ===
+[WRITE] x='old' v1 -> R1, R2, R3
+[FAULT]  R1 CRASHED
+[FAULT]  R2 CRASHED
+[WRITE] x='new' v2 -> R3, R4, R5
+[READ ] x votes [R3:v2, R4:v2, R5:v2] -> v2 'new'
+[FAULT]  R1 RECOVERED
+[FAULT]  R2 RECOVERED
+[FAULT]  R4 CRASHED
+[FAULT]  R5 CRASHED
+[READ ] x votes [R1:v1, R2:v1, R3:v2] -> v2 'new'
+[CHECK] PASS: recovered R1, R2 are stale but the highest version wins
+[FAULT]  R3 CRASHED
+[READ ] REJECTED: 2 live replicas < quorum 3
+[CHECK] Three crashes stop the service: READ needs 3 replicas, only 2 alive
+
+=== 4. Why the rules matter (validation deliberately disabled) ===
+[CHECK] Normally refused: NR + NW = 5 <= N = 5 (read-write conflict)
+[WRITE] x='fresh' v1 -> R1, R2, R3
+[READ ] x votes [R4:v0, R5:v0] -> v0 None
+[ANOMALY] NR + NW = N: the read missed a completed write
+[WRITE] x='from client A' v1 -> R1, R2
+[FAULT]  R1 CRASHED
+[FAULT]  R2 CRASHED
+[WRITE] x='from client B' v1 -> R3, R4
+[FAULT]  R1 RECOVERED
+[FAULT]  R2 RECOVERED
+[ANOMALY] NW <= N/2: two different values both have version 1
+
+=== 5. Workload cost in replica contacts (100 operations) ===
+Workload       NR=1,NW=5   NR=2,NW=4   NR=3,NW=3  Best
+95% read             120         210         300  NR=1,NW=5
+50/50                300         300         300  tie
+95% write            480         390         300  NR=3,NW=3
+
+All scenarios passed.

@@ -1,0 +1,16 @@
+Simulated WAN delay: 1200 ms
+
+=== 3 faulty submissions, then 1 valid ===
+Mode               Requests    Total wait
+Server-only               4       4821 ms
+Local + server            1       1204 ms
+Saved: 3617 ms and 3 round trips
+
+=== Tampered client: browser checks bypassed, sent straight to the API ===
+All fields invalid   -> HTTP 422
+Missing fields       -> HTTP 422
+Wrong JSON types     -> HTTP 422
+Not a JSON object    -> HTTP 400
+Valid data           -> HTTP 201
+
+All checks passed.
