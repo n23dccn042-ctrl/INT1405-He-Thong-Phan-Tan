@@ -23,6 +23,10 @@
 
 Mỗi thư mục có README riêng gồm mô tả bài tập, cách cài đặt, cách chạy và ảnh chụp màn hình.
 
+## Quá trình thực hiện
+
+Một phần bài tập được phát triển từ repo cá nhân của em trong học kỳ (tài khoản `NhanTr`, từ tháng 10/2026): [Distributed-Systems-Week-Assignment](https://github.com/NhanTr/Distributed-Systems-Week-Assignment). Repo này là bản hoàn thiện để nộp.
+
 ## Cài đặt
 
 Cần Python 3.10 trở lên, không cần cài thêm thư viện.
